@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4efec">
+<meta name="color-scheme" content="light">
+<meta name="description" content="حاسبة مصاريف البيت: اكتب مرتبك ومصاريفك، وشوف فاضل كام، ويومي كام، وإيه أكبر بند بياكل فلوسك.">
+<title>حاسبة مصاريف البيت</title>
+<style>
+:root{
+  --page:#f4efec; --card:#fdfcfb; --ink:#4d3533; --ink2:rgba(77,53,51,.7); --ink3:rgba(77,53,51,.5);
+  --hair:rgba(77,53,51,.1); --raised:#f6f2ef; --teal:#73a89a; --red:#ed313e; --radius:12px;
+  --font-text:system-ui,-apple-system,"Segoe UI","Noto Sans Arabic",Tahoma,Arial,sans-serif;
+  --font-display:"Noto Naskh Arabic","Traditional Arabic","Amiri",Georgia,serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--page);color:var(--ink);font-family:var(--font-text);font-size:16px;line-height:24px}
+.page{max-width:640px;margin:0 auto;padding:28px 24px 56px;display:flex;flex-direction:column;gap:44px}
+.page a{color:var(--ink)}
+h1,h2{margin:0;font-family:var(--font-display);font-weight:400;line-height:1.15}
+.title{font-size:clamp(26px,5vw,34px)}
+.header{display:flex;flex-direction:column;gap:14px;text-align:center}
+.fact{margin:0;color:var(--teal);font-weight:600;font-size:15px}
+.fact.is-unknown{color:var(--ink2);font-weight:400}
+.intro{margin:0 auto;color:var(--ink);max-width:56ch}
+.group{display:flex;flex-direction:column;gap:18px}
+.group-head{display:flex;flex-direction:column;gap:4px}
+.group-label{margin:0;color:var(--ink2);font-size:14px}
+.group-heading{font-size:21px}
+.hint{margin:0;color:var(--ink2);font-size:14px;line-height:20px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--hair)}
+.row:last-child{border-bottom:none}
+.row-label{flex:1;min-width:0}
+.input{width:132px;flex:none;padding:10px 12px;border:1px solid var(--hair);border-radius:10px;background:var(--card);
+  color:var(--ink);font:inherit;text-align:center;direction:ltr}
+.input:focus{outline:2px solid var(--ink);outline-offset:2px}
+.input::placeholder{color:var(--ink3)}
+.total{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;border-top:1px solid var(--hair);font-weight:600}
+.total-value{color:var(--teal);font-variant-numeric:tabular-nums}
+.remove{border:none;background:none;color:var(--ink2);font:inherit;font-size:14px;cursor:pointer;padding:6px 4px}
+.remove:hover{color:var(--red)}
+.add{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
+.add-name{flex:1;min-width:140px;padding:10px 12px;border:1px solid var(--hair);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 18px;border:1px solid var(--hair);
+  border-radius:10px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.btn:hover{background:var(--raised)}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.btn.ghost{background:transparent;border-color:transparent}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.summary{display:flex;flex-direction:column;gap:6px;padding:20px;border-radius:var(--radius);background:var(--raised)}
+.summary-label{margin:0;color:var(--ink2);font-size:14px}
+.summary-value{margin:0;font-family:var(--font-display);font-size:clamp(34px,7vw,46px);line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+.summary-value.is-over{color:var(--red)}
+.summary-unit{font-size:.5em;font-family:var(--font-text)}
+.summary-sub{margin:0;color:var(--ink2);font-size:14px}
+.biggest{margin:0}
+.callout{display:flex;flex-direction:column;gap:4px;padding-inline-start:14px;border-inline-start:2px solid var(--teal);color:var(--ink)}
+.callout-title{margin:0;font-weight:600;font-size:14px;color:var(--ink2)}
+.callout.is-danger{border-inline-start-color:var(--red);color:var(--red)}
+.callout.is-danger .callout-title{color:var(--red)}
+.bars{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.bar-head{display:flex;justify-content:space-between;gap:12px;font-size:14px;margin-bottom:6px}
+.bar-track{height:8px;border-radius:99px;background:var(--hair);overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;background:var(--teal)}
+.share-text{margin:8px 0;padding:14px;border-radius:var(--radius);background:var(--raised);white-space:pre-line;font-size:14px;line-height:22px}
+.closing{margin:0;color:var(--ink2);font-size:14px}
+.note{margin:6px 0 0;color:var(--teal);font-size:13px;min-height:18px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="header">
+    <h1 class="title">حاسبة مصاريف البيت</h1>
+    <p class="fact" id="month-fact">—</p>
+    <p class="intro">اكتب مرتبك ومصاريفك، وشوف فاضل كام، ويومي كام، وإيه أكبر بند بياكل فلوسك.</p>
+  </header>
+
+  <div class="callout" id="stale" hidden>
+    <p class="callout-title">البيانات دي من شهر فات</p>
+    <p style="margin:0" id="stale-text"></p>
+  </div>
+
+  <section class="group">
+    <div class="group-head">
+      <p class="group-label">الدخل</p>
+      <h2 class="group-heading">مرتبك الشهر ده</h2>
+    </div>
+    <div>
+      <div class="row">
+        <label class="row-label" for="salary">المرتب</label>
+        <input id="salary" class="input" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+      </div>
+      <div class="row">
+        <label class="row-label" for="extra">دخل تاني (شغل إضافي)</label>
+        <input id="extra" class="input" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+      </div>
+    </div>
+    <div class="total"><span>إجمالي الدخل</span><span class="total-value" id="income-total">0 ج.م</span></div>
+  </section>
+
+  <section class="group">
+    <div class="group-head">
+      <p class="group-label">المصاريف</p>
+      <h2 class="group-heading">فلوسك بتروح فين</h2>
+    </div>
+    <p class="hint">كل المبالغ بالجنيه. سيب البند فاضي لو مش بتدفعه.</p>
+    <div id="items"></div>
+    <div class="add" id="add-open">
+      <button class="btn" type="button" id="add-btn">زوّد بند بنفسك</button>
+    </div>
+    <div class="add" id="add-form" hidden>
+      <input class="add-name" id="new-name" type="text" autocomplete="off" placeholder="اسم البند" maxlength="40">
+      <input class="input" id="new-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+      <button class="btn primary" type="button" id="add-save">زوّد</button>
+      <button class="btn ghost" type="button" id="add-cancel">إلغاء</button>
+    </div>
+    <div class="total"><span>إجمالي المصاريف</span><span class="total-value" id="spent-total">0 ج.م</span></div>
+  </section>
+
+  <section class="group">
+    <div class="group-head">
+      <p class="group-label">النتيجة</p>
+      <h2 class="group-heading">فاضل معاك كام</h2>
+    </div>
+    <div class="summary">
+      <p class="summary-label" id="summary-label">فاضلك الشهر ده</p>
+      <p class="summary-value" id="summary-value">0 <span class="summary-unit">ج.م</span></p>
+      <p class="summary-sub" id="summary-sub">اكتب مرتبك فوق عشان الأرقام تتحسب</p>
+    </div>
+    <p class="biggest" id="biggest" hidden></p>
+    <div class="callout is-danger" id="over" hidden>
+      <p class="callout-title">مصاريفك أكبر من دخلك</p>
+      <p style="margin:0" id="over-text"></p>
+    </div>
+    <div class="callout">
+      <p class="callout-title">نصيحة</p>
+      <p style="margin:0" id="tip"></p>
+    </div>
+  </section>
+
+  <section class="group" id="detail" hidden>
+    <div class="group-head">
+      <p class="group-label">التفصيل</p>
+      <h2 class="group-heading">كل بند ونسبته</h2>
+    </div>
+    <ul class="bars" id="bars"></ul>
+  </section>
+
+  <section class="group">
+    <div class="group-head">
+      <p class="group-label">الشهر الجديد</p>
+      <h2 class="group-heading">شهر جديد أو مشاركة</h2>
+    </div>
+    <div id="reset-idle" class="actions">
+      <button class="btn" type="button" id="reset-btn">شهر جديد</button>
+      <button class="btn" type="button" id="share-btn">شارك الملخص</button>
+    </div>
+    <div id="reset-confirm" hidden>
+      <p style="margin:0 0 12px">هيتمسح المصاريف والدخل التاني، والمرتب هيفضل زي ما هو، والبنود هتفضل مكانها.</p>
+      <div class="actions">
+        <button class="btn primary" type="button" id="reset-yes">أيوه، ابدأ شهر جديد</button>
+        <button class="btn ghost" type="button" id="reset-no">إلغاء</button>
+      </div>
+    </div>
+    <div id="share-box" hidden>
+      <p class="share-text" id="share-text"></p>
+      <button class="btn" type="button" id="copy-btn">انسخ الملخص</button>
+      <p class="note" id="copy-note"></p>
+    </div>
+  </section>
+
+  <p class="closing">الأرقام بتتحفظ على الجهاز ده لوحده، ومفيش حاجة بتتبعت لحد.</p>
+</main>
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'ezzay-budget.v1';
+  var PRESETS = ['إيجار','كهربا','مياه','غاز','مواصلات','أكل','موبايل','إنترنت','علاج','لبس','تعليم','دين','ترفيه','أخرى'];
+  var MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+
+  function monthKey(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+  function monthName(key) {
+    var p = key.split('-');
+    var year = Number(p[0]);
+    var name = MONTHS[Number(p[1]) - 1] || '';
+    return name && year ? name + ' ' + year : '';
+  }
+  function daysLeftInMonth(d) {
+    var last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    return Math.max(1, last - d.getDate() + 1);
+  }
+  function emptyBudget(d) {
+    return {
+      v: 1,
+      month: monthKey(d),
+      salary: '',
+      extra: '',
+      items: PRESETS.map(function (name, i) { return { id: 'p' + i, name: name, amount: '', preset: true }; })
+    };
+  }
+  function normalize(raw, d) {
+    if (!raw || typeof raw !== 'object') return null;
+    var base = emptyBudget(d);
+    var salary = typeof raw.salary === 'string' ? raw.salary : '';
+    var extra = typeof raw.extra === 'string' ? raw.extra : '';
+    var month = typeof raw.month === 'string' && /^\d{4}-\d{2}$/.test(raw.month) ? raw.month : base.month;
+    var items = base.items;
+    if (Array.isArray(raw.items)) {
+      var kept = [];
+      raw.items.forEach(function (entry, i) {
+        if (!entry || typeof entry !== 'object') return;
+        if (typeof entry.name !== 'string' || !entry.name.trim()) return;
+        var amount = typeof entry.amount === 'string' ? entry.amount : typeof entry.amount === 'number' ? String(entry.amount) : '';
+        kept.push({
+          id: typeof entry.id === 'string' && entry.id ? entry.id : 'k' + i,
+          name: entry.name.trim().slice(0, 40),
+          amount: amount,
+          preset: entry.preset === true
+        });
+      });
+      if (kept.length) items = kept;
+    }
+    return { v: 1, month: month, salary: salary, extra: extra, items: items };
+  }
+  function money(raw) {
+    var v = parseFloat(String(raw).replace(/[^\d.]/g, ''));
+    return isFinite(v) && v > 0 ? v : 0;
+  }
+  function clean(raw) {
+    var digits = String(raw).replace(/[^\d.]/g, '');
+    var parts = digits.split('.');
+    var joined = parts.length > 1 ? parts[0] + '.' + parts.slice(1).join('') : digits;
+    return joined.slice(0, 10);
+  }
+  function fmt(v) { return Math.round(v).toLocaleString('en-US'); }
+  function pct(share) { return Math.round(share * 100) + '%'; }
+  function daysLabel(days) {
+    if (days === 1) return 'باقي يوم واحد في الشهر';
+    if (days === 2) return 'باقي يومين في الشهر';
+    if (days >= 3 && days <= 10) return 'باقي ' + days + ' أيام في الشهر';
+    return 'باقي ' + days + ' يوم في الشهر';
+  }
+  function roundUpTo50(v) { return Math.ceil(v / 50) * 50; }
+
+  function tipFor(s) {
+    var income = s.income, spent = s.spent, left = s.left, days = s.days, biggest = s.biggest;
+    if (income <= 0) return 'اكتب مرتبك في أول الصفحة، عشان تعرف فاضل كام ويومي كام.';
+    if (spent <= 0) return 'ابدأ بأكبر مصروفين عندك، الإيجار والأكل، وبعدهم الباقي هيمشي لوحده.';
+    if (left < 0) {
+      var gap = -left;
+      if (biggest && gap <= biggest.amount * 0.4) {
+        return 'مصاريفك زيادة ' + fmt(gap) + ' ج.م. لو قللت «' + biggest.name + '» بـ ' + fmt(roundUpTo50(gap)) + ' ج.م الشهر ده، الفرق يتقفل.';
+      }
+      var name = biggest ? biggest.name : 'أكبر بند';
+      var amount = biggest ? biggest.amount : 0;
+      return 'مصاريفك زيادة ' + fmt(gap) + ' ج.م. أكبر بند عندك «' + name + '» بـ ' + fmt(amount) + ' ج.م، فابدأ منه ومعاه بند تاني، أو دوّر على دخل إضافي.';
+    }
+    if (left < income * 0.1) {
+      return 'فاضلك ' + fmt(left) + ' ج.م بس، أقل من عُشر دخلك. سيب ' + fmt(roundUpTo50(Math.max(left, 100))) + ' ج.م للطوارئ ومتصرفهاش.';
+    }
+    if (biggest && biggest.share > 0.4) {
+      return '«' + biggest.name + '» واخد ' + pct(biggest.share) + ' من مصاريفك. راجعه الأول، أي تخفيض فيه بيبان على طول.';
+    }
+    return 'فاضلك ' + fmt(left) + ' ج.م، يعني ' + fmt(Math.max(1, Math.round(left / days))) + ' ج.م في اليوم. حوّل ' + fmt(roundUpTo50(left * 0.5)) + ' ج.م منهم للتوفير أول الشهر.';
+  }
+
+  function load() {
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+  function save(state) {
+    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); return true; }
+    catch (e) { return false; }
+  }
+
+  var now = new Date();
+  var today = monthKey(now);
+  var budget = normalize(load(), now) || emptyBudget(now);
+  var adding = false, askReset = false, shareText = '';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var itemsEl = $('items'), barsEl = $('bars'), detailEl = $('detail');
+
+  function update(fn) {
+    budget = fn(budget);
+    save(budget);
+    render();
+  }
+
+  function compute() {
+    var income = money(budget.salary) + money(budget.extra);
+    var spent = budget.items.reduce(function (sum, item) { return sum + money(item.amount); }, 0);
+    var left = income - spent;
+    var days = daysLeftInMonth(now);
+    var filled = budget.items
+      .map(function (item) { return { name: item.name, amount: money(item.amount) }; })
+      .filter(function (item) { return item.amount > 0; })
+      .sort(function (a, b) { return b.amount - a.amount; });
+    var biggest = filled.length
+      ? { name: filled[0].name, amount: filled[0].amount, share: spent > 0 ? filled[0].amount / spent : 0 }
+      : null;
+    return { income: income, spent: spent, left: left, days: days, perDay: left / days, filled: filled, biggest: biggest, over: spent > income && spent > 0 };
+  }
+
+  function summaryText(c) {
+    return [
+      'حاسبة مصاريف البيت، ' + monthName(budget.month),
+      'الدخل: ' + fmt(c.income) + ' ج.م',
+      'المصاريف: ' + fmt(c.spent) + ' ج.م',
+      c.over ? 'ناقص: ' + fmt(-c.left) + ' ج.م' : 'فاضل: ' + fmt(c.left) + ' ج.م',
+      c.over ? '' : 'في اليوم: ' + fmt(c.perDay) + ' ج.م (' + daysLabel(c.days) + ')',
+      c.biggest ? 'أكبر بند: ' + c.biggest.name + ' بـ ' + fmt(c.biggest.amount) + ' ج.م' : ''
+    ].filter(Boolean).join('\n');
+  }
+
+  function renderItems() {
+    itemsEl.textContent = '';
+    budget.items.forEach(function (item) {
+      var row = document.createElement('div');
+      row.className = 'row';
+
+      var label = document.createElement('label');
+      label.className = 'row-label';
+      label.setAttribute('for', 'item-' + item.id);
+      label.textContent = item.name;
+
+      var input = document.createElement('input');
+      input.className = 'input';
+      input.id = 'item-' + item.id;
+      input.type = 'text';
+      input.inputMode = 'decimal';
+      input.autocomplete = 'off';
+      input.placeholder = '0';
+      input.value = item.amount;
+      input.addEventListener('input', function (event) {
+        var value = clean(event.target.value);
+        if (event.target.value !== value) event.target.value = value;
+        var id = item.id;
+        update(function (current) {
+          return Object.assign({}, current, {
+            items: current.items.map(function (row2) { return row2.id === id ? Object.assign({}, row2, { amount: value }) : row2; })
+          });
+        });
+      });
+
+      row.appendChild(label);
+      row.appendChild(input);
+
+      if (!item.preset) {
+        var remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'remove';
+        remove.textContent = 'امسح';
+        remove.setAttribute('aria-label', 'امسح ' + item.name);
+        remove.addEventListener('click', function () {
+          var id = item.id;
+          update(function (current) {
+            return Object.assign({}, current, { items: current.items.filter(function (row2) { return row2.id !== id; }) });
+          });
+        });
+        row.appendChild(remove);
+      }
+      itemsEl.appendChild(row);
+    });
+  }
+
+  function renderBars(c) {
+    barsEl.textContent = '';
+    if (!c.filled.length) { detailEl.hidden = true; return; }
+    detailEl.hidden = false;
+    c.filled.forEach(function (item) {
+      var share = c.spent > 0 ? item.amount / c.spent : 0;
+      var li = document.createElement('li');
+
+      var head = document.createElement('div');
+      head.className = 'bar-head';
+      var name = document.createElement('span');
+      name.textContent = item.name;
+      var amount = document.createElement('span');
+      amount.textContent = fmt(item.amount) + ' ج.م، ' + pct(share);
+      head.appendChild(name);
+      head.appendChild(amount);
+
+      var track = document.createElement('div');
+      track.className = 'bar-track';
+      track.setAttribute('role', 'img');
+      track.setAttribute('aria-label', item.name + ' ' + pct(share) + ' من المصاريف');
+      var fill = document.createElement('div');
+      fill.className = 'bar-fill';
+      fill.style.width = Math.max(2, share * 100) + '%';
+      track.appendChild(fill);
+
+      li.appendChild(head);
+      li.appendChild(track);
+      barsEl.appendChild(li);
+    });
+  }
+
+  function render() {
+    var c = compute();
+    var staleMonth = budget.month !== today;
+
+    var fact = $('month-fact');
+    fact.textContent = monthName(budget.month);
+    fact.className = 'fact' + (staleMonth ? ' is-unknown' : '');
+
+    $('stale').hidden = !staleMonth;
+    $('stale-text').textContent = 'الأرقام اللي تحت من ' + monthName(budget.month) + '. اضغط «شهر جديد» تحت عشان تبدأ الشهر ده بمصاريف فاضية، والبنود هتفضل زي ما هي.';
+
+    $('income-total').textContent = fmt(c.income) + ' ج.م';
+    $('spent-total').textContent = fmt(c.spent) + ' ج.م';
+
+    $('summary-label').textContent = c.over ? 'ناقص عليك' : 'فاضلك الشهر ده';
+    var value = $('summary-value');
+    value.className = 'summary-value' + (c.over ? ' is-over' : '');
+    value.textContent = fmt(Math.abs(c.left));
+    var unit = document.createElement('span');
+    unit.className = 'summary-unit';
+    unit.textContent = ' ج.م';
+    value.appendChild(unit);
+
+    $('summary-sub').textContent = c.over
+      ? 'المصاريف أكتر من الدخل بـ ' + fmt(-c.left) + ' ج.م'
+      : c.income > 0
+        ? 'في اليوم ' + fmt(c.perDay) + ' ج.م، ' + daysLabel(c.days)
+        : 'اكتب مرتبك فوق عشان الأرقام تتحسب';
+
+    var biggestEl = $('biggest');
+    if (c.biggest) {
+      biggestEl.hidden = false;
+      biggestEl.textContent = 'أكبر بند بياكل فلوسك: ';
+      var b = document.createElement('b');
+      b.textContent = c.biggest.name;
+      biggestEl.appendChild(b);
+      biggestEl.appendChild(document.createTextNode(' بـ ' + fmt(c.biggest.amount) + ' ج.م، وده ' + pct(c.biggest.share) + ' من المصاريف.'));
+    } else {
+      biggestEl.hidden = true;
+    }
+
+    $('over').hidden = !c.over;
+    $('over-text').textContent = 'إنت صارف ' + fmt(c.spent) + ' ج.م والدخل ' + fmt(c.income) + ' ج.م. الفرق ' + fmt(-c.left) + ' ج.م لازم يتغطى قبل آخر الشهر.';
+
+    $('tip').textContent = tipFor(c);
+
+    syncItems();
+    renderBars(c);
+
+    $('add-open').hidden = adding;
+    $('add-form').hidden = !adding;
+    $('reset-idle').hidden = askReset;
+    $('reset-confirm').hidden = !askReset;
+    $('share-box').hidden = !shareText;
+    if (shareText) $('share-text').textContent = shareText;
+  }
+
+  var lastSignature = '';
+
+  function syncItems() {
+    var signature = budget.items.map(function (item) { return item.id; }).join(',');
+    if (signature === lastSignature) {
+      budget.items.forEach(function (item) {
+        var input = document.getElementById('item-' + item.id);
+        if (input && input !== document.activeElement && input.value !== item.amount) input.value = item.amount;
+      });
+      return;
+    }
+    lastSignature = signature;
+    renderItems();
+  }
+
+  function bindNumberInput(el, onChange) {
+    el.addEventListener('input', function (event) {
+      var value = clean(event.target.value);
+      if (event.target.value !== value) event.target.value = value;
+      onChange(value);
+    });
+  }
+
+  bindNumberInput($('salary'), function (value) {
+    update(function (current) { return Object.assign({}, current, { salary: value }); });
+  });
+  bindNumberInput($('extra'), function (value) {
+    update(function (current) { return Object.assign({}, current, { extra: value }); });
+  });
+  bindNumberInput($('new-amount'), function () {});
+
+  $('add-btn').addEventListener('click', function () {
+    adding = true;
+    render();
+    $('new-name').focus();
+  });
+  $('add-cancel').addEventListener('click', function () {
+    adding = false;
+    $('new-name').value = '';
+    $('new-amount').value = '';
+    render();
+  });
+  $('add-save').addEventListener('click', addItem);
+  $('new-name').addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') { event.preventDefault(); addItem(); }
+  });
+
+  function addItem() {
+    var name = $('new-name').value.trim();
+    if (!name) { $('new-name').focus(); return; }
+    var item = { id: 'c' + Date.now(), name: name.slice(0, 40), amount: clean($('new-amount').value), preset: false };
+    $('new-name').value = '';
+    $('new-amount').value = '';
+    adding = false;
+    update(function (current) {
+      return Object.assign({}, current, { items: current.items.concat([item]) });
+    });
+  }
+
+  $('reset-btn').addEventListener('click', function () { askReset = true; render(); });
+  $('reset-no').addEventListener('click', function () { askReset = false; render(); });
+  $('reset-yes').addEventListener('click', function () {
+    askReset = false;
+    shareText = '';
+    update(function (current) {
+      return {
+        v: 1,
+        month: today,
+        salary: current.salary,
+        extra: '',
+        items: current.items.map(function (item) { return Object.assign({}, item, { amount: '' }); })
+      };
+    });
+  });
+
+  $('share-btn').addEventListener('click', function () {
+    var text = summaryText(compute());
+    if (navigator.share) {
+      navigator.share({ title: 'حاسبة مصاريف البيت', text: text }).then(function () {}, function (error) {
+        if (error && error.name === 'AbortError') return;
+        shareText = text;
+        render();
+      });
+      return;
+    }
+    shareText = text;
+    render();
+  });
+
+  $('copy-btn').addEventListener('click', function () {
+    var note = $('copy-note');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareText).then(function () { note.textContent = 'اتنسخ ✓'; },
+        function () { note.textContent = 'النسخ مش متاح، علّم على النص وانسخه بإيدك.'; });
+    } else {
+      note.textContent = 'النسخ مش متاح، علّم على النص وانسخه بإيدك.';
+    }
+  });
+
+  syncItems();
+  render();
+})();
+</script>
+</body>
+</html>
