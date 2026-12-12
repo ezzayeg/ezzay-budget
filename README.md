@@ -15,7 +15,7 @@
 
 ## التشغيل
 
-افتح `index.html` في أي متصفح، أو من لينك GitHub Pages.
+افتح `index.html` في أي متصفح، أو من لينك GitHub Pages: <https://ezzayeg.github.io/ezzay-budget/>
 
 ## تطبيق الأندرويد (APK)
 
@@ -33,4 +33,4 @@
 
 A single-file budget calculator in Egyptian Arabic: enter your salary and any extra income, fill in household expense lines (14 ready categories plus your own), and see what is left, what it means per day for the rest of the month, which line takes the biggest share, and a tip written for your numbers. Includes a one-tap new month, a shareable text summary, and local-only storage. No account, no tracking.
 
-Open `index.html` in any browser, or use the GitHub Pages link.
+Open `index.html` in any browser, or use GitHub Pages: <https://ezzayeg.github.io/ezzay-budget/>
